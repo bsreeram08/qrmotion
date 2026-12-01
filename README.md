@@ -7,7 +7,12 @@ Animated QR codes where every frame still scans. Boxes slide, jiggle, flip, ripp
 - **AI-ready:** a JSON-Schema tool definition for any LLM SDK, and a built-in MCP server.
 - Works in Bun, Node 18+, Deno and browsers.
 
-**Make one in your browser: [qr.sreerams.in](https://qr.sreerams.in).** No cookies, no analytics, nothing you type leaves the page. Share links look like `https://qr.sreerams.in/?uri=<text>&style=<base64url JSON>`. The site lives in `site/`; `bun run deploy` builds it and ships it to Cloudflare.
+**Make one in your browser: [qr.sreerams.in](https://qr.sreerams.in).** Links, Wi-Fi, contacts, email, phone and SMS, with preset or hand-designed motion. No cookies, no analytics, nothing you type leaves the page.
+
+- Share link: `https://qr.sreerams.in/?uri=<text>&style=<base64url JSON>` (Wi-Fi and personal content use `#view&uri=…` so it never reaches the server).
+- Embed: `<img src="https://qr.sreerams.in/qr.svg?uri=<text>&style=<base64url JSON>">` returns the animated SVG.
+
+The site lives in `site/`, the embed endpoint in `worker/`. `bun run deploy` builds both and ships them to Cloudflare.
 
 ## Packages
 

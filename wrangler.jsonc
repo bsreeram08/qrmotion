@@ -1,8 +1,9 @@
 {
-  // Static site for qr.sreerams.in. Deploy: bun run deploy
+  // qr.sreerams.in: static site in site/, plus the /qr.svg embed endpoint in worker/. Deploy: bun run deploy
   "name": "qrmotion",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-27",
   "observability": { "enabled": false },
-  "assets": { "directory": "site" },
+  "assets": { "directory": "site", "binding": "ASSETS" },
   "routes": [{ "pattern": "qr.sreerams.in", "custom_domain": true }]
 }
