@@ -19,6 +19,8 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "test": "bun test",
+    "site": "bun build src/index.ts --target browser --minify --outfile site/qrmotion.js",
+    "deploy": "bun run site && npx -y wrangler@4 deploy",
     "prepublishOnly": "bun run build && bun test"
   },
   "devDependencies": {
