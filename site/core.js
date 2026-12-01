@@ -1,4 +1,4 @@
-// Shared by the page (app.js) and the embed endpoint (worker.js): link format, style cleaning,
+// Shared by the page (app.js) and the embed endpoint (worker/index.js): link format, style cleaning,
 // and the custom-motion builder.
 import { encode, toSVG, verify, EFFECTS, EFFECT_NAMES } from './qrmotion.js';
 

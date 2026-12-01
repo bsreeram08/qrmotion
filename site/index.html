@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template:48px minmax(0,1fr)/1fr 360px;height:100vh;height:100dvh;overflow:hidden}
 html,body{overflow:hidden}
 .bar{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 12px 0 16px;border-bottom:1px solid var(--line)}
-.bar .name{font-weight:600;font-size:14px;margin-right:auto;letter-spacing:-.01em}
+.bar .name{font-weight:600;font-size:14px;margin:0 auto 0 0;letter-spacing:-.01em}
 .canvas{position:relative;background:var(--canvas);display:grid;place-items:center;padding:32px 32px 44px;min-height:0;overflow:hidden}
 .canvas figure{margin:0;width:min(100%,calc(100dvh - 170px),600px);display:grid;gap:12px}
 #code{aspect-ratio:1;background:#f5f2ea;box-shadow:0 0 0 1px rgb(0 0 0/.06),0 8px 24px -12px rgb(0 0 0/.18)}
@@ -79,7 +79,7 @@ input:disabled,select:disabled{opacity:.4}
 
 /* effect tiles */
 .effects{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}
-.effects label{cursor:pointer;display:grid;gap:4px;justify-items:center;color:var(--fg-2);font-size:11px}
+.effects label{cursor:pointer;display:grid;gap:4px;justify-items:center;color:var(--fg-2);font-size:11px;text-transform:capitalize}
 .effects input{position:absolute;opacity:0;pointer-events:none}
 .tile{width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#f5f2ea;box-shadow:inset 0 0 0 1px var(--line)}
 .tile svg{display:block;width:100%;height:100%}
@@ -99,7 +99,7 @@ input[type=range]{width:100%;margin:0;accent-color:var(--sel)}
 .swatch input[type=color]::-webkit-color-swatch{border:0;border-radius:4px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
 .swatch input[type=color]::-moz-color-swatch{border:0;border-radius:4px}
 .swatch output{font-variant-numeric:tabular-nums;color:var(--fg-2);text-transform:uppercase}
-.swatch:has(input:disabled){opacity:.4}
+.swatch:has(input:disabled){opacity:.4}.swatch input:disabled{opacity:1}
 .switch{appearance:none;-webkit-appearance:none;width:30px;height:18px;margin:0;border-radius:9px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;flex:none}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.25);transition:transform .15s}
 .switch:checked{background:var(--ok)}
@@ -107,7 +107,7 @@ input[type=range]{width:100%;margin:0;accent-color:var(--sel)}
 .inline{display:flex;align-items:center;gap:8px;min-width:0}
 .inline .swatch{flex:1}
 
-.foot{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--fg-3);font-size:12px;margin:0}
+.foot{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--fg-2);font-size:12px;margin:0}
 .tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px;position:sticky;top:0;background:var(--bg);z-index:1}
 .tabs button{flex:1;height:40px;border:0;background:none;cursor:pointer;color:var(--fg-2);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button:hover{color:var(--fg)}
@@ -126,7 +126,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}
 body.view .app{display:none}
 body.view{background:var(--canvas)}
 body.view #viewWrap{display:grid;place-items:center;align-content:center;gap:16px;min-height:100vh;padding:24px}
-#view{width:min(86vmin,620px);aspect-ratio:1;box-shadow:0 0 0 1px rgb(0 0 0/.06),0 8px 24px -12px rgb(0 0 0/.18)}
+#view{width:min(86vmin,620px);width:min(calc(100vw - 48px),calc(100dvh - 140px),620px);aspect-ratio:1;box-shadow:0 0 0 1px rgb(0 0 0/.06),0 8px 24px -12px rgb(0 0 0/.18)}
 #view svg{display:block;width:100%;height:100%}
 #viewWrap p{margin:0;color:var(--fg-2)}
 #viewNote{color:var(--bad)!important}
@@ -144,7 +144,7 @@ body.view #viewWrap{display:grid;place-items:center;align-content:center;gap:16p
 
 <div class="app">
   <header class="bar">
-    <span class="name">qrmotion</span>
+    <h1 class="name">qrmotion</h1>
     <button class="btn" id="share" type="button">Copy link</button>
     <button class="btn" id="embed" type="button">Embed</button>
     <button class="btn primary" id="dl" type="button">Download SVG</button>
@@ -159,7 +159,7 @@ body.view #viewWrap{display:grid;place-items:center;align-content:center;gap:16p
   </main>
 
   <form class="inspector" id="f" autocomplete="off">
-    <nav class="tabs" role="tablist"><button type="button" role="tab" id="t-content" aria-controls="tab-content" aria-selected="true">Content</button><button type="button" role="tab" id="t-motion" aria-controls="tab-motion" aria-selected="false">Motion</button><button type="button" role="tab" id="t-colour" aria-controls="tab-colour" aria-selected="false">Colour</button><button type="button" role="tab" id="t-shape" aria-controls="tab-shape" aria-selected="false">Shape</button></nav>
+    <nav class="tabs" role="tablist" aria-label="Settings"><button type="button" role="tab" id="t-content" aria-controls="tab-content" aria-selected="true">Content</button><button type="button" role="tab" id="t-motion" aria-controls="tab-motion" aria-selected="false" tabindex="-1">Motion</button><button type="button" role="tab" id="t-colour" aria-controls="tab-colour" aria-selected="false" tabindex="-1">Colour</button><button type="button" role="tab" id="t-shape" aria-controls="tab-shape" aria-selected="false" tabindex="-1">Shape</button></nav>
     <div class="group" role="tabpanel" id="tab-content" aria-labelledby="t-content">
       <div class="seg" id="kinds" role="radiogroup" aria-label="Content type"></div>
 
@@ -218,16 +218,16 @@ body.view #viewWrap{display:grid;place-items:center;align-content:center;gap:16p
       <div class="row"><label for="paper">Background</label><label class="swatch"><input type="color" id="paper" name="paper" value="#f5f2ea"><output></output></label></div>
       <div class="row"><label for="eyeOn">Eye colour</label><span class="inline"><input class="switch" type="checkbox" id="eyeOn" name="eyeOn"><label class="swatch"><input type="color" id="eyeColor" name="eyeColor" value="#c8401c" aria-label="Eye colour"><output></output></label></span></div>
       <div class="row"><label for="gradOn">Gradient</label><span class="inline"><input class="switch" type="checkbox" id="gradOn" name="gradOn"><label class="swatch"><input type="color" id="inkTo" name="inkTo" value="#7a1f6a" aria-label="Gradient end colour"><output></output></label></span></div>
-      <div class="row" id="gradRow"><span>Gradient type</span><div class="seg"><label><input type="radio" name="gradient" value="linear" checked>Linear</label><label><input type="radio" name="gradient" value="radial">Radial</label></div></div>
+      <div class="row" id="gradRow"><span id="gradLbl">Gradient type</span><div class="seg" role="radiogroup" aria-labelledby="gradLbl"><label><input type="radio" name="gradient" value="linear" checked>Linear</label><label><input type="radio" name="gradient" value="radial">Radial</label></div></div>
       <div class="row" id="angleRow"><label for="angle">Angle</label><span class="slider"><input type="range" id="angle" name="angle" min="0" max="345" step="15" value="45"><output></output></span></div>
-      <p class="hint" id="gradNote" hidden>Colour cycling effects replace the gradient.</p>
+      <p class="hint" id="gradNote" hidden>Spectrum, Flip and Colour cycle recolour each box, which replaces the gradient.</p>
     </div>
 
     <div class="group" role="tabpanel" id="tab-shape" aria-labelledby="t-shape" hidden>
       <div class="row"><label for="shapeOn">Custom boxes</label><span class="inline"><input class="switch" type="checkbox" id="shapeOn" name="shapeOn"></span></div>
       <div class="row"><label for="x-size">Box size</label><span class="slider"><input type="range" id="x-size" name="s.size" min="0.6" max="1" step="0.02" value="0.9"><output></output></span></div>
       <div class="row"><label for="x-radius">Roundness</label><span class="slider"><input type="range" id="x-radius" name="s.radius" min="0" max="0.5" step="0.02" value="0.2"><output></output></span></div>
-      <div class="row"><span>Eyes</span><div class="seg"><label><input type="radio" name="eyeShape" value="rounded" checked>Rounded</label><label><input type="radio" name="eyeShape" value="square">Square</label></div></div>
+      <div class="row"><span id="eyesLbl">Eyes</span><div class="seg" role="radiogroup" aria-labelledby="eyesLbl"><label><input type="radio" name="eyeShape" value="rounded" checked>Rounded</label><label><input type="radio" name="eyeShape" value="square">Square</label></div></div>
       <div class="row"><label for="ecc">Error correction</label><select id="ecc" name="ecc"><option value="L">Low (7%)</option><option value="M">Medium (15%)</option><option value="Q" selected>Quartile (25%)</option><option value="H">High (30%)</option></select></div>
       <p class="hint">Bigger, squarer boxes scan most reliably. Higher error correction makes a denser code that survives more damage.</p>
     </div>
@@ -235,10 +235,10 @@ body.view #viewWrap{display:grid;place-items:center;align-content:center;gap:16p
   </form>
 </div>
 
-<dialog id="embedDlg">
-  <h2>Embed this code</h2>
-  <p>Paste this into any web page. The image is drawn by qr.sreerams.in and keeps animating.</p>
-  <textarea id="embedCode" readonly spellcheck="false"></textarea>
+<dialog id="embedDlg" aria-labelledby="dlgTitle" aria-describedby="dlgNote">
+  <h2 id="dlgTitle">Embed this code</h2>
+  <p id="dlgNote"></p>
+  <textarea id="embedCode" readonly spellcheck="false" aria-labelledby="dlgTitle"></textarea>
   <div class="actions"><button class="btn" id="embedClose" type="button">Close</button><button class="btn primary" id="embedCopy" type="button">Copy</button></div>
 </dialog>
 <script type="module" src="./app.js"></script>

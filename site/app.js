@@ -14,6 +14,11 @@ const shared = fromQuery.uri ? fromQuery : fromHash.uri ? fromHash : null;
 if (shared) showOnly(shared);
 else editor();
 
+// "#view&…" and "#s=…" are both read once at load, and a link that only changes the fragment
+// (Edit on a private view, or pasting a view link into an open editor) doesn't reload the page.
+// The editor's own replaceState() calls don't fire hashchange.
+addEventListener('hashchange', () => location.reload());
+
 function showOnly({ uri, style }) {
   document.body.className = 'view';
   try {
@@ -41,13 +46,24 @@ function editor() {
   $('effects').innerHTML = EFFECT_NAMES.map((n, i) => tile(n, toSVG(sample, { effect: n, quiet: 1 }), !i)).join('')
     + tile('custom', customDemo.svg.replace(/viewBox="0 0 (\d+) \1"/, (_, n) => `viewBox="3 3 ${n - 6} ${n - 6}"`), false);
 
-  // Tabs
+  // Tabs: one tab stop for the whole list, arrow keys / Home / End move between tabs.
   const tabs = [...form.querySelectorAll('[role=tab]')];
-  for (const t of tabs) t.onclick = () => {
+  const selectTab = (t) => {
     for (const u of tabs) {
       u.setAttribute('aria-selected', String(u === t));
+      u.tabIndex = u === t ? 0 : -1;
       $(u.getAttribute('aria-controls')).hidden = u !== t;
     }
+  };
+  for (const t of tabs) t.onclick = () => selectTab(t);
+  form.querySelector('[role=tablist]').onkeydown = (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || j === undefined) return;
+    e.preventDefault();
+    const t = tabs[(j + tabs.length) % tabs.length];
+    selectTab(t);
+    t.focus();
   };
 
   // Restore the editor state.
@@ -118,6 +134,9 @@ function editor() {
     $('angleRow').hidden = !on('gradOn') || val('gradient') !== 'linear';
     $('gradNote').hidden = !(on('gradOn') && (effect === 'spectrum' || effect === 'flip' || style.motion?.hue));
     $('x-size').disabled = $('x-radius').disabled = !on('shapeOn');
+    // Controls the custom motion ignores: Spin replaces Tilt; Random and All together have no wave.
+    $('x-tilt').disabled = on('x.spin');
+    $('x-spread').disabled = val('x.wave') === 'random' || val('x.wave') === 'sync';
     for (const o of form.querySelectorAll('.slider output')) o.value = o.previousElementSibling.value;
     for (const o of form.querySelectorAll('.swatch output')) o.value = o.previousElementSibling.value;
     $('durOut').value = val('duration') + 's';
@@ -140,7 +159,8 @@ function editor() {
       svg = '';
       $('code').innerHTML = '';
       st.className = 'bad';
-      st.textContent = e.message;
+      st.textContent = e.message === 'Data too long'
+        ? 'Too much content for one code. Shorten it or lower Error correction (Shape tab).' : e.message;
       $('dims').textContent = '';
     }
     $('code').style.background = style.paper;
@@ -154,24 +174,60 @@ function editor() {
   form.addEventListener('submit', (e) => e.preventDefault());
   render();
 
-  const flash = (btn, msg) => { const t = btn.textContent; btn.textContent = msg; setTimeout(() => btn.textContent = t, 1200); };
+  // Remember the real label once, so a second click during the flash doesn't make "Copied" stick.
+  const flash = (btn, msg) => {
+    btn.dataset.label ??= btn.textContent;
+    btn.textContent = msg;
+    clearTimeout(btn.flashTimer);
+    btn.flashTimer = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1200);
+  };
   $('dl').onclick = () => {
     const a = Object.assign(document.createElement('a'), {
       href: URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), download: 'qrmotion.svg' });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  // Copy with the async clipboard API, then the legacy execCommand path, and if both are blocked
+  // (some browsers refuse silently) show the text in a dialog so it can be copied by hand.
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
+    const t = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+    t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(t);
+    t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { /* blocked */ }
+    t.remove();
+    return ok;
+  }
+  function showText(title, note, text) {
+    $('dlgTitle').textContent = title;
+    $('dlgNote').textContent = note;
+    $('embedCode').value = text;
+    if (!$('embedDlg').open) $('embedDlg').showModal();
+    $('embedCode').select();
+  }
+  // Phones get the system share sheet, which also has Copy.
+  const touch = !!navigator.share && matchMedia('(pointer: coarse)').matches;
+  if (touch) $('share').textContent = 'Share';
+
   $('share').onclick = async () => {
-    const { kind, uri, style } = current, q = linkQuery(uri, style);
-    await navigator.clipboard.writeText(location.origin + (PRIVATE.has(kind) ? '/#view&' : '/?') + q);
-    flash($('share'), 'Copied');
+    const { kind, uri, style } = current;
+    const link = location.origin + (PRIVATE.has(kind) ? '/#view&' : '/?') + linkQuery(uri, style);
+    if (touch) {
+      try { await navigator.share({ url: link }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    if (await copy(link)) flash($('share'), 'Copied');
+    else showText('Copy this link', 'Your browser blocked copying. Select the link and copy it.', link);
   };
   $('embed').onclick = () => {
     const { uri, style } = current;
-    $('embedCode').value = `<img src="${location.origin}/qr.svg?${linkQuery(uri, style).replace(/&/g, '&amp;')}" width="240" height="240" alt="QR code">`;
-    $('embedDlg').showModal();
-    $('embedCode').select();
+    showText('Embed this code', 'Paste this into any web page. The image is drawn by qr.sreerams.in and keeps animating.',
+      `<img src="${location.origin}/qr.svg?${linkQuery(uri, style).replace(/&/g, '&amp;')}" width="240" height="240" alt="QR code">`);
   };
-  $('embedCopy').onclick = async () => { await navigator.clipboard.writeText($('embedCode').value); flash($('embedCopy'), 'Copied'); };
+  $('embedCopy').onclick = async () => {
+    if (await copy($('embedCode').value)) flash($('embedCopy'), 'Copied');
+    else { $('embedCode').select(); flash($('embedCopy'), 'Copy blocked, select and copy'); }
+  };
   $('embedClose').onclick = () => $('embedDlg').close();
 }
