@@ -1,7 +1,5 @@
 # qrmotion
 
-`@bsreeram08/qrmotion` on npm. The command is `qrmotion`.
-
 Animated QR codes where every frame still scans. Boxes slide, jiggle, flip, ripple, spin and change color, and a built-in verifier checks every frame before you ship it.
 
 - **Zero runtime dependencies.** Nothing to audit but this package. The QR encoder is [Project Nayuki's](https://www.nayuki.io/page/qr-code-generator-library) (MIT), vendored.
@@ -9,7 +7,19 @@ Animated QR codes where every frame still scans. Boxes slide, jiggle, flip, ripp
 - **AI-ready:** a JSON-Schema tool definition for any LLM SDK, and a built-in MCP server.
 - Works in Bun, Node 18+, Deno and browsers.
 
-## Install
+**Make one in your browser: [qr.sreerams.in](https://qr.sreerams.in).** No cookies, no analytics, nothing you type leaves the page. Share links look like `https://qr.sreerams.in/?uri=<text>&style=<base64url JSON>`. The site lives in `site/`; `bun run deploy` builds it and ships it to Cloudflare.
+
+## Packages
+
+| Platform | Package | Version |
+|---|---|---|
+| JavaScript / TypeScript (Bun, Node, Deno, browsers), CLI, MCP | [`@bsreeram08/qrmotion`](https://www.npmjs.com/package/@bsreeram08/qrmotion) on npm | 0.2.0 |
+| Flutter / Dart | [`qrmotion`](https://pub.dev/packages/qrmotion) on pub.dev ([docs](dart/README.md)) | 0.1.0 |
+| Kotlin / Jetpack Compose | `io.github.bsreeram08:qrmotion-core`, `qrmotion-compose` ([docs](kotlin/README.md)) | 0.1.0 |
+
+All three share the same effects and are checked against the same parity fixtures (`fixtures/parity.json`). Gradients and custom finder eyes (0.2.0) are JavaScript-only for now.
+
+## Install (JavaScript)
 
 ```sh
 bun add @bsreeram08/qrmotion      # or: npm i @bsreeram08/qrmotion

@@ -1,0 +1,8 @@
+{
+  // Static site for qr.sreerams.in. Deploy: bun run deploy
+  "name": "qrmotion",
+  "compatibility_date": "2026-11-27",
+  "observability": { "enabled": false },
+  "assets": { "directory": "site" },
+  "routes": [{ "pattern": "qr.sreerams.in", "custom_domain": true }]
+}
