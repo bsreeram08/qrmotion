@@ -16,13 +16,14 @@ export default {
     const url = new URL(req.url);
     if (url.pathname !== '/qr.svg') return env.ASSETS.fetch(req);
     const { uri, style } = readLink(url.search);
-    if (!uri) return new Response('missing ?uri=', { status: 400 });
+    const TEXT = { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' };
+    if (!uri) return new Response('missing ?uri=', { status: 400, headers: TEXT });
     try {
       // ponytail: no verify() here (~45ms CPU per request); the editor only hands out embed links
       // for designs that passed it. Verify here too if hand-made links become a problem.
       return new Response(build(uri, style, false).svg, { headers: HEADERS });
     } catch (e) {
-      return new Response(String(e.message), { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      return new Response(String(e.message), { status: 400, headers: TEXT });
     }
   },
 };

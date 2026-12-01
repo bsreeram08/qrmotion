@@ -14,8 +14,9 @@ export const FORMATS = {
   wifi: {
     label: 'Wi-Fi',
     build: (f) => {
-      if (!f.ssid) return '';
       const open = f.security === 'nopass';
+      // A WPA/WEP code with an empty password can't join anything; treat it as unfinished.
+      if (!f.ssid || (!open && !f.password)) return '';
       return `WIFI:T:${open ? 'nopass' : f.security};S:${wifiEsc(f.ssid)};`
         + (open ? '' : `P:${wifiEsc(f.password)};`) + (f.hidden ? 'H:true;' : '') + ';';
     },
@@ -36,22 +37,30 @@ export const FORMATS = {
   email: {
     label: 'Email',
     build: (f) => {
-      if (!f.to) return '';
+      const to = (f.to ?? '').trim();
+      if (!to) return '';
       const q = new URLSearchParams();
       if (f.subject) q.set('subject', f.subject);
       if (f.body) q.set('body', f.body);
       // URLSearchParams writes spaces as "+", which mail apps show literally; mailto wants %20.
       const qs = q.toString().replace(/\+/g, '%20');
-      return `mailto:${f.to.trim()}${qs ? '?' + qs : ''}`;
+      return `mailto:${to}${qs ? '?' + qs : ''}`;
     },
   },
+  // Check the number after stripping, so "call me" doesn't become a bare "tel:".
   phone: {
     label: 'Phone',
-    build: (f) => (f.number ? `tel:${f.number.replace(/[^\d+*#]/g, '')}` : ''),
+    build: (f) => {
+      const n = (f.number ?? '').replace(/[^\d+*#]/g, '');
+      return /\d/.test(n) ? `tel:${n}` : '';
+    },
   },
   sms: {
     label: 'SMS',
-    build: (f) => (f.number ? `SMSTO:${f.number.replace(/[^\d+]/g, '')}:${f.message ?? ''}` : ''),
+    build: (f) => {
+      const n = (f.number ?? '').replace(/[^\d+]/g, '');
+      return /\d/.test(n) ? `SMSTO:${n}:${f.message ?? ''}` : '';
+    },
   },
 };
 
